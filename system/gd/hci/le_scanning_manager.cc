@@ -1624,18 +1624,24 @@ struct LeScanningManager::impl : public LeAddressManagerCallback {
       case (OpCode::LE_SET_SCAN_ENABLE): {
         auto status_view = LeSetScanEnableCompleteView::Create(view);
         ASSERT(status_view.IsValid());
-        ASSERT_LOG(
-            status_view.GetStatus() == ErrorCode::SUCCESS,
-            "Receive set scan enable with error code %s",
-            ErrorCodeText(status_view.GetStatus()).c_str());
+        // Backport of AOSP de77f9a22d05: log, don't abort. Controllers refuse this with
+        // COMMAND_DISALLOWED when legacy inquiry already enabled LE scanning.
+        if (status_view.GetStatus() != ErrorCode::SUCCESS) {
+          LOG_ERROR(
+              "Receive set scan enable with error code %s",
+              ErrorCodeText(status_view.GetStatus()).c_str());
+        }
       } break;
       case (OpCode::LE_SET_EXTENDED_SCAN_ENABLE): {
         auto status_view = LeSetExtendedScanEnableCompleteView::Create(view);
         ASSERT(status_view.IsValid());
-        ASSERT_LOG(
-            status_view.GetStatus() == ErrorCode::SUCCESS,
-            "Receive set extended scan enable with error code %s",
-            ErrorCodeText(status_view.GetStatus()).c_str());
+        // Backport of AOSP de77f9a22d05: log, don't abort. Controllers refuse this with
+        // COMMAND_DISALLOWED when legacy inquiry already enabled LE scanning.
+        if (status_view.GetStatus() != ErrorCode::SUCCESS) {
+          LOG_ERROR(
+              "Receive set extended scan enable with error code %s",
+              ErrorCodeText(status_view.GetStatus()).c_str());
+        }
       } break;
       default:
         LOG_ALWAYS_FATAL("Unhandled event %s", OpCodeText(view.GetCommandOpCode()).c_str());
